@@ -129,8 +129,8 @@ padrão da API: os modelos atuais recusam outro valor) e raciocínio desligado
 (`AI_ANTHROPIC_THINKING=disabled`), para não gastar os tetos por chamada (#270). O modelo da API é
 o `AI_ANTHROPIC_MODEL`, não o `AI_CHAT_MODEL`. Isso **substitui** a decisão de 2026-11-07 ("o
 `qwen3:4b-instruct` segue como padrão até a banca"); trocar o modelo na VPS é passo manual (variáveis no `.env` de lá e os trechos do provedor no
-compose em uso; **não copie o `deploy/compose.yaml` inteiro** enquanto o `.env` da VPS não tiver
-`SITE_DOMINIO` e `TLS_ASK_CHAVE`, #464 — passo a passo e reversão em `deploy/README.md`). O Haiku 5.5 **entra** na matriz do
+compose em uso; o `deploy/compose.yaml` exige `SITE_DOMINIO` e `TLS_ASK_CHAVE` no `.env`, #464, que o
+da VPS já tem — passo a passo e reversão em `deploy/README.md`). O Haiku 5.5 **entra** na matriz do
 benchmark da banca (#348), só na Ceres 2.0: a Ceres 1 (`2463c27`) não tem o provedor Anthropic.
 - **Medição do #483, de 10/11, sem relatório no repositório** (a #483 disse "Os relatórios não
   entram neste PR"; por isso **não é auditável**) (gabarito 2026-11-05.3, 87 perguntas × 3
@@ -596,7 +596,8 @@ br.com.agrocontabil
   `*.agroconia.com.br` com `on_demand` fica no arquivo do inquilino, e por isso o `www` precisa de
   `tls force_automate` **e** `tls { key_type p256 }` (sem as duas ele fica sem certificado).
   **Mudou um desses arquivos ou a imagem do Caddy: rode `bash deploy/ensaio-borda/ensaio.sh`.** A
-  migração na VPS é manual (`deploy/migracao-borda.md`); até ela, vale o `caddy` antigo.
+  borda está no ar desde a noite de 25/11/2026, e o serviço `caddy` do AgroConIA foi removido da VPS
+  em 28/11/2026 (`deploy/migracao-borda.md` é só histórico: não rode).
   O slug pode ser dado pessoal (o unipessoal nasce com o nome do contador): nunca vai a
   log nem à auditoria, só existe com CNPJ, e a exclusão de dados o apaga sem carência. **Só é servido
   com o CNPJ verificado (#520):** `escritorio.cnpj_verificado_em`/`cnpj_verificacao_metodo`
