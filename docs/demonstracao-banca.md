@@ -219,10 +219,9 @@ isso a linha `escritorio` do passo 1 tem de dar **1** antes do passo 2.
 Os dois scripts são os de `docs/demonstracao/` (os mesmos que o
 `ResetDemonstracaoPostgresIntegrationTest` roda contra o PostgreSQL 16: seed → ensaio com membro
 removido e contador convidado → reset → seed, com as contagens batendo e o que é de fora do seed
-intacto). Na VPS a pasta do deploy é **`/opt/agrocontabil`** (`deploy/README.md`). Lá existe
-também um `reset-demonstracao.sh` que **não é deste repositório** e usa o serviço `caddy`: a janela
-da [migração para a borda](../deploy/migracao-borda.md) o renomeia para `*.antes-da-borda`, e depois
-dela valem só os passos abaixo.
+intacto). Na VPS a pasta do deploy é **`/opt/agrocontabil`** (`deploy/README.md`). Os scripts
+`reset-demonstracao.sh` e `ativar_contas_demo.sh`, que existiam só lá e não eram deste repositório,
+foram apagados (28/11/2026): para o reset, valem só os passos abaixo.
 
 1. Copiar os scripts: `scp docs/demonstracao/reset-0*.sql <vps>:/opt/agrocontabil/` e, na VPS,
    `cd /opt/agrocontabil`.
@@ -231,8 +230,7 @@ dela valem só os passos abaixo.
    preso até o passo 9.
 3. **Backup**: `./backup.sh` (o mesmo `pg_dump` do cron).
 4. **Tirar o site do ar e parar o backend**: `docker compose stop agroconia-caddy backend`
-   (**antes da [migração para a borda](../deploy/migracao-borda.md)**, o serviço chama-se `caddy`,
-   aqui e no passo 9; confira com `docker compose ps` que o proxy e o backend pararam). O
+   (confira com `docker compose ps` que o proxy e o backend pararam). O
    proxy fica parado até o seed terminar (a borda responde 502; não pare a borda, que atende os
    outros sistemas): as contas da demonstração (e-mails e CPFs deste repositório) não
    existem durante a semeadura, e um cadastro com um deles quebraria o seed.

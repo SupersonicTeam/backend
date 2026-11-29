@@ -10,7 +10,7 @@ ClamAV e o proxy `agroconia-caddy` numa VM só. A VM é compartilhada: o HTTPS e
 | Endereço | `https://www.agroconia.com.br` (`SITE_HOST`). `agroconia.com.br` e o antigo `agrocontabil.<ip-com-hífens>.sslip.io` redirecionam para ele ([`borda/agroconia.caddy`](borda/agroconia.caddy)) |
 | DNS | Hostinger (`dns-parking.com`): registro `A` de `@` e de `www` para o IP da VPS, sem `AAAA` (a VM não tem IPv6). O `A *` serve os [endereços dos escritórios](#endereço-próprio-do-escritório-464) |
 | Acesso SSH | `ssh -i ~/.ssh/agrocontabil_lightsail ubuntu@<ip>` (a chave privada fica só no PC de quem fez o deploy) |
-| Pasta na VM | `/opt/agrocontabil` — `compose.yaml`, `caddy/`, `.env` (600), `certs/nfe-teste.p12`, `jornada/` (quadros da landing, seção [Jornada da landing](#jornada-da-landing-frontend174)) |
+| Pasta na VM | `/opt/agrocontabil` — `compose.yaml`, `caddy/`, `borda/`, `.env` (600), `certs/nfe-teste.p12`, `jornada/` (quadros da landing, seção [Jornada da landing](#jornada-da-landing-frontend174)) |
 | Imagens | `ghcr.io/supersonicteam/backend` e `ghcr.io/supersonicteam/frontend` (workflow `docker-publish.yml` de cada repo, amd64 + arm64) |
 
 ## Profile `homolog`, sem senha no Caddy
@@ -45,8 +45,9 @@ abaixo) e deixar o seed recriar as contas.
 
 ## Borda e proxy
 
-> **A migração é feita uma vez, pelo [`migracao-borda.md`](migracao-borda.md).** Até essa janela, a
-> VPS segue com o serviço `caddy` antigo, e os comandos com `agroconia-caddy` ainda não valem.
+**Estado:** a borda está no ar desde a noite de 25/11/2026, e o serviço `caddy` que atendia 80 e 443
+dentro do AgroConIA foi removido da VPS em 28/11/2026. O roteiro da troca ficou como histórico em
+[`migracao-borda.md`](migracao-borda.md): não o rode de novo.
 
 ```
 Internet ─► borda (Caddy: 80/443, TLS, HTTP/3, certificados) ─► rede borda ─► agroconia-caddy:80 ─► backend:8080 | frontend:80 | jornada/
@@ -117,9 +118,7 @@ está. Apagar o registro `A *` na Hostinger também corta, mas só quando o TTL 
   `/etc/fail2ban/jail.d/sshd.local` fixa o `journalmatch` — o padrão do fail2ban nunca casaria.
 - **Arquivos de configuração** (`compose.yaml`, `caddy/`, `borda/`, scripts) não vão pelo CD, que só troca
   imagem. `compose.yaml` e scripts: copie para `/opt/agrocontabil` e rode `docker compose up -d`. Os
-  dois arquivos do Caddy **não** entram com o `up`: siga [Borda e proxy](#borda-e-proxy). **Até a
-  [janela da migração](migracao-borda.md), não copie o `compose.yaml` novo:** ele não tem o serviço
-  `caddy` que está no ar.
+  dois arquivos do Caddy **não** entram com o `up`: siga [Borda e proxy](#borda-e-proxy).
 
 ## E-mail (#460)
 
@@ -255,15 +254,12 @@ Para refazer a troca noutro ambiente:
    muda; o modelo da Anthropic é o `AI_ANTHROPIC_MODEL` (padrão `claude-haiku-5-5`). Com o
    compose antigo essas linhas ainda não têm efeito.
 4. O `compose.yaml` precisa repassar o provedor e a chave ao backend (o antigo fixa
-   `AI_CHAT_PROVIDER: ollama` e ignora o `.env`). **Não copie o `deploy/compose.yaml` inteiro
-   enquanto o `.env` não tiver `SITE_DOMINIO` e `TLS_ASK_CHAVE`** (seção "Endereço próprio do
-   escritório"): ele os exige e o `docker compose` recusa qualquer comando sem eles. Nesse caso,
-   leve ao compose em uso só os dois trechos do provedor: no `ollama-init`, o `AI_CHAT_PROVIDER` e
-   o `entrypoint` que só baixa o modelo de chat quando ele é local; no `backend`,
-   `AI_CHAT_PROVIDER`, `ANTHROPIC_API_KEY`, `AI_ANTHROPIC_MODEL` e `AI_ANTHROPIC_THINKING`. Na VPS,
-   em 2026-11-10, o compose em uso era o `deploy/compose.yaml` do commit `59a8262` (#471) e passou
-   a ser esse arquivo mais os dois trechos (anterior em `compose.yaml.bak-20261110-1823`). Enquanto
-   o `.env` de lá não tiver as variáveis do #464, toda mudança de deploy entra assim, à mão.
+   `AI_CHAT_PROVIDER: ollama` e ignora o `.env`). O `deploy/compose.yaml` de hoje repassa, mas exige
+   `SITE_DOMINIO` e `TLS_ASK_CHAVE` no `.env` (seção "Endereço próprio do escritório"): sem eles, o
+   `docker compose` recusa qualquer comando. O `.env` da VPS já os tem. Num ambiente sem eles,
+   preencha os dois antes de copiar o arquivo. Ele também exige a rede externa `borda`, e quem
+   publica 80 e 443 é a borda, na frente do `agroconia-caddy` (seções [Borda e proxy](#borda-e-proxy)
+   e [Primeira subida](#primeira-subida)).
 5. Grave o arquivo novo ao lado e valide com o `.env` real:
    `docker compose -f <arquivo novo> config -q`. Guarde o anterior (`cp -p compose.yaml
    compose.yaml.bak-<data>`) e só então troque.
@@ -320,10 +316,9 @@ de lei faz uma chamada a mais ao modelo e a reserva da cota por pergunta sobe de
 créditos com a configuração `justificativa` (40.448 com o juiz `atual`).
 
 1. **O `compose.yaml` com as variáveis precisa estar na VPS antes**; senão o `.env` não tem efeito
-   (o compose lista as variáveis do backend uma a uma). Vale a mesma cautela do passo 4 da seção
-   anterior: sem `SITE_DOMINIO` e `TLS_ASK_CHAVE` no `.env`, leve ao compose em uso só as linhas
-   `AI_FIDELIDADE_LEI_*`, `AI_TETO_JUIZ` e `AI_TETO_JUIZ_JUSTIFICATIVA` do `backend`. Guarde o
-   anterior (`cp -p`) e valide com `docker compose -f <arquivo> config -q`.
+   (o compose lista as variáveis do backend uma a uma). Vale o passo 4 da seção anterior sobre
+   `SITE_DOMINIO` e `TLS_ASK_CHAVE`. Guarde o anterior (`cp -p`) e valide com
+   `docker compose -f <arquivo> config -q`.
 2. Acrescente as cinco linhas ao `.env` (600).
 3. Recrie **só o backend**: `docker compose up -d --no-deps backend`, e espere ficar `healthy`.
 4. Confira com uma pergunta de lei digitada e a auditoria (`assistente_interacao`, coluna
@@ -411,10 +406,10 @@ reescrita (44 créditos) mais um; o job da segunda-feira e a subida ajustam a se
 
 O QR do cartão de visita leva a `https://www.agroconia.com.br/?utm_source=cartao`. Para contar as
 escaneadas, o `agroconia-caddy` registra os acessos à página inicial do `www`, num arquivo do volume
-`acessos`, que sobrevive aos deploys. Os registros de antes da migração para a borda ficam em
-`/data/acessos` do volume `agrocontabil_caddy_data`, que passou a ser da borda (o roteiro da migração
-manda contar e apagar). Conta acessos, não pessoas: a mesma pessoa que escaneia
-duas vezes conta duas.
+`acessos`, que sobrevive aos deploys. O volume começou vazio com a entrada da borda (25/11/2026): o
+log anterior, em `/data/acessos/www.log` do volume `agrocontabil_caddy_data` (hoje da borda), foi
+apagado em 28/11/2026, e os comandos abaixo não o contam: antes de apagar, ele tinha 50 acessos com
+`utm_source=cartao`. Conta acessos, não pessoas: a mesma pessoa que escaneia duas vezes conta duas.
 
 **O que entra (minimizado, sem dado pessoal):**
 - **Só a raiz `/` do `www`.** Ficam fora:
