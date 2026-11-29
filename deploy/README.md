@@ -257,7 +257,9 @@ Para refazer a troca noutro ambiente:
    `AI_CHAT_PROVIDER: ollama` e ignora o `.env`). O `deploy/compose.yaml` de hoje repassa, mas exige
    `SITE_DOMINIO` e `TLS_ASK_CHAVE` no `.env` (seção "Endereço próprio do escritório"): sem eles, o
    `docker compose` recusa qualquer comando. O `.env` da VPS já os tem. Num ambiente sem eles,
-   preencha os dois antes de copiar o arquivo.
+   preencha os dois antes de copiar o arquivo. Ele também exige a rede externa `borda`, e quem
+   publica 80 e 443 é a borda, na frente do `agroconia-caddy` (seções [Borda e proxy](#borda-e-proxy)
+   e [Primeira subida](#primeira-subida)).
 5. Grave o arquivo novo ao lado e valide com o `.env` real:
    `docker compose -f <arquivo novo> config -q`. Guarde o anterior (`cp -p compose.yaml
    compose.yaml.bak-<data>`) e só então troque.
@@ -406,8 +408,8 @@ O QR do cartão de visita leva a `https://www.agroconia.com.br/?utm_source=carta
 escaneadas, o `agroconia-caddy` registra os acessos à página inicial do `www`, num arquivo do volume
 `acessos`, que sobrevive aos deploys. O volume começou vazio com a entrada da borda (25/11/2026): o
 log anterior, em `/data/acessos/www.log` do volume `agrocontabil_caddy_data` (hoje da borda), foi
-apagado em 28/11/2026, e os comandos abaixo não o contam. Conta acessos, não pessoas: a mesma pessoa
-que escaneia duas vezes conta duas.
+apagado em 28/11/2026, e os comandos abaixo não o contam: antes de apagar, ele tinha 50 acessos com
+`utm_source=cartao`. Conta acessos, não pessoas: a mesma pessoa que escaneia duas vezes conta duas.
 
 **O que entra (minimizado, sem dado pessoal):**
 - **Só a raiz `/` do `www`.** Ficam fora:

@@ -2,10 +2,11 @@
 
 > **Histórico. Não rode de novo.** A borda está no ar desde a noite de 25/11/2026, e o contêiner do
 > `caddy` antigo (`agrocontabil-caddy-1`) foi removido em 28/11/2026, com as sobras dele na VPS: a
-> seção [Volta atrás](#volta-atrás) deixou de valer. O texto abaixo é o roteiro escrito antes da
-> troca, com os verbos no presente e no futuro e as travas de data daquela época. Os comandos dos
-> blocos estão comentados de propósito. O dia a dia está no [`README.md`](README.md), seção "Borda e
-> proxy".
+> seção [Volta atrás](#volta-atrás) deixou de valer. O texto abaixo é o roteiro de antes da troca,
+> com os verbos no presente e no futuro e as travas de data daquela época. São posteriores os avisos
+> de histórico e de limpeza, a nota do HSTS (#629), a referência ao `docs/migracao-inicial.md` e a
+> retirada dos comandos soltos da "Volta atrás" e do 3.2. Os comandos dos blocos estão comentados de
+> propósito. O dia a dia está no [`README.md`](README.md), seção "Borda e proxy".
 
 Roteiro de **uma vez só**, para o Murillo rodar na VPS. Inventário, decisões e riscos:
 `GWNexT-Technologies/infra-borda`, issue 1.
@@ -250,7 +251,7 @@ do 3.2 (a partir do `backend`, na porta 8081).
 
 > **Não vale mais. Não rode:** o contêiner `agrocontabil-caddy-1` e os arquivos que esta seção
 > restaurava foram removidos da VPS em 28/11/2026. A primeira linha pararia a borda, tirando do ar
-> todos os sites, e as últimas removeriam o `agroconia-caddy`, o proxy em uso. As linhas estão
+> todos os sites, e o segundo bloco removeria o `agroconia-caddy`, o proxy em uso. As linhas estão
 > comentadas de propósito.
 
 Valia enquanto o contêiner antigo existisse, sem `down -v` nem `volume prune`, e com o lock do
@@ -276,8 +277,9 @@ este roteiro não altera.
 
 ## Depois (um ou dois dias estável)
 
-> **Feito em 28/11/2026, e além do previsto:** saíram o contêiner antigo, os scripts (inclusive o
-> `reset-demonstracao.sh` e o `ativar_contas_demo.sh`), o `Caddyfile` da raiz, o volume
+> **Feito em 28/11/2026, e além do previsto:** saíram o contêiner antigo, os scripts antigos que
+> usavam o serviço `caddy` (inclusive o `reset-demonstracao.sh` e o `ativar_contas_demo.sh`), o
+> `Caddyfile` da raiz, o volume
 > `agrocontabil_caddy_config`, o `SITE_REDIRECIONA` do `.env`, as cópias antigas do `.env` e o log
 > de acesso antigo. O volume `agrocontabil_caddy_data` segue, em uso pela borda.
 

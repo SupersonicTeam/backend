@@ -128,9 +128,9 @@ muda em nenhum ambiente. O Ollama segue no ar para o embedding (`bge-m3`). Tempe
 padrão da API: os modelos atuais recusam outro valor) e raciocínio desligado
 (`AI_ANTHROPIC_THINKING=disabled`), para não gastar os tetos por chamada (#270). O modelo da API é
 o `AI_ANTHROPIC_MODEL`, não o `AI_CHAT_MODEL`. Isso **substitui** a decisão de 2026-11-07 ("o
-`qwen3:4b-instruct` segue como padrão até a banca"); trocar o modelo na VPS é passo manual (variáveis no `.env` de lá e os trechos do provedor no
-compose em uso; o `deploy/compose.yaml` exige `SITE_DOMINIO` e `TLS_ASK_CHAVE` no `.env`, #464, que o
-da VPS já tem — passo a passo e reversão em `deploy/README.md`). O Haiku 5.5 **entra** na matriz do
+`qwen3:4b-instruct` segue como padrão até a banca"); trocar o modelo na VPS é passo manual (variáveis no
+`.env` de lá; o `deploy/compose.yaml` já repassa o provedor e exige no `.env` o `SITE_DOMINIO` e a
+`TLS_ASK_CHAVE`, #464, que a VPS já tem — passo a passo e reversão em `deploy/README.md`). O Haiku 5.5 **entra** na matriz do
 benchmark da banca (#348), só na Ceres 2.0: a Ceres 1 (`2463c27`) não tem o provedor Anthropic.
 - **Medição do #483, de 10/11, sem relatório no repositório** (a #483 disse "Os relatórios não
   entram neste PR"; por isso **não é auditável**) (gabarito 2026-11-05.3, 87 perguntas × 3
