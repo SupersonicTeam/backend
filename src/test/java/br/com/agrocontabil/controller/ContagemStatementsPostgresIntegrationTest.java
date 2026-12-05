@@ -127,7 +127,11 @@ class ContagemStatementsPostgresIntegrationTest extends PostgresIntegrationTestB
   void notasAConferir() {
     // Historico de vendas autorizadas: a referencia do valor fora do padrao.
     inserirNotas(NOTAS_BASE_GRANDE);
-    OffsetDateTime desde = OffsetDateTime.now(BRASILIA).minusDays(30);
+    // Prazo curto o bastante para nenhuma nota da base entrar como candidata: elas sao emitidas no
+    // dia 10 de cada mes, e com 30 dias as PROPRIAS do mes anterior (AUTORIZADA, numero impar)
+    // caiam no prazo do dia 1 ao 9 de todo mes e saiam com sinal. As candidatas sao rascunhos
+    // (entram sem olhar a data) das ultimas 60 horas.
+    OffsetDateTime desde = OffsetDateTime.now(BRASILIA).minusDays(3);
     AtomicReference<List<NotaPorNumeroResultado>> saida = new AtomicReference<>();
 
     inserirCandidatas(NOTAS_BASE_PEQUENA);
