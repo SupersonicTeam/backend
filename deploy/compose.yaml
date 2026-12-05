@@ -23,7 +23,9 @@ x-logging: &logging
 # (Ollama 1,3 GiB so com o bge-m3, ClamAV 1 GiB, backend 750 MiB, Postgres 145 MiB, Caddy e frontend
 # ~20 MiB): ajuste olhando o `docker stats`. Um servico que bate no teto e morto e volta sozinho
 # (restart: unless-stopped), sem levar o resto. O CI confere (deploy/verifica_limites.py).
-# Compose novo nao recria o que ja esta de pe: depois de copiar para a VPS, `docker compose up -d`.
+# O CD (deploy.sh) so recria o servico implantado (`up -d --no-deps`): postgres, ollama, clamav e
+# agroconia-caddy so pegam os tetos com um `docker compose up -d` a mao na VPS, depois de copiar este
+# arquivo, e isso reinicia o banco, o Ollama (recarrega o modelo) e o ClamAV (recarrega a base).
 
 networks:
   interna:
@@ -84,7 +86,8 @@ services:
       retries: 10
     # 8 GiB cabem o bge-m3 (1,2 GB) e o qwen3:4b-instruct (2,5 GB) carregados juntos, com o contexto.
     # Para o chat local com um modelo maior (o qwen3:30b-instruct, 18 GB, esta baixado), suba este teto
-    # antes de trocar o AI_CHAT_MODEL: o modelo nao carrega e o chat falha.
+    # ANTES de trocar o AI_CHAT_MODEL: senao o kernel mata o conteiner inteiro ao carregar o modelo, e
+    # junto cai o bge-m3, ou seja, a busca de lei e os embeddings param para todos, nao so o chat.
     mem_limit: 8g
     memswap_limit: 8g
     pids_limit: 512
@@ -132,9 +135,10 @@ services:
       timeout: 10s
       retries: 10
       start_period: 120s
-    # 1 GiB em uso; ao recarregar a base de virus o clamd segura a velha e a nova juntas por um instante.
-    mem_limit: 3g
-    memswap_limit: 3g
+    # 1 GiB em uso; ao recarregar a base o clamd segura a velha e a nova juntas, e o freshclam do mesmo
+    # conteiner carrega uma terceira para testar a atualizacao: 4 GiB cobrem as tres com folga.
+    mem_limit: 4g
+    memswap_limit: 4g
     pids_limit: 256
     security_opt: ['no-new-privileges:true']
 
@@ -253,7 +257,9 @@ services:
       # Tomcat, que so confia em proxy interno (172.16/12 cobre as redes interna e borda), pula os
       # internos ate o do visitante.
       SERVER_FORWARD_HEADERS_STRATEGY: native
-      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=25 -Duser.timezone=America/Sao_Paulo
+      # Heap de 60% do teto do conteiner (mem_limit abaixo) e, se ele acabar, a JVM sai e o Docker a
+      # reinicia, em vez de seguir no ar com threads quebradas e o healthcheck ainda verde.
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60 -XX:+ExitOnOutOfMemoryError -Duser.timezone=America/Sao_Paulo
       LOGGING_LEVEL_ORG_HIBERNATE_SQL: INFO
       SPRING_JPA_SHOW_SQL: 'false'
     volumes:
@@ -268,9 +274,9 @@ services:
       timeout: 10s
       retries: 3
       start_period: 120s
-    # A JVM dimensiona o heap pelo teto do cgroup: MaxRAMPercentage=25 (JAVA_TOOL_OPTIONS acima) da
-    # 1 GiB de heap com este teto, e o resto fica para metaspace, threads e buffers. Antes do teto o
-    # heap podia crescer ate um quarto da VM inteira (~12 GiB).
+    # A JVM dimensiona o heap pelo teto do cgroup: MaxRAMPercentage=60 (JAVA_TOOL_OPTIONS acima) da
+    # ~2,4 GiB de heap com este teto, e o resto fica para metaspace, threads e buffers (relatorios do
+    # Jasper, Spring AI). Antes do teto o heap podia crescer ate um quarto da VM inteira (~12 GiB).
     mem_limit: 4g
     memswap_limit: 4g
     pids_limit: 1024

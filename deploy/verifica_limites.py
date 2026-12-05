@@ -10,6 +10,10 @@ processos ao acaso. Por isso:
   vazamento nele ainda pode ser contido); nenhum outro servico mexe no oom_score_adj;
 - ninguem usa oom_kill_disable nem privileged.
 
+So as chaves classicas (mem_limit, memswap_limit, pids_limit) contam: um teto escrito em
+deploy.resources.limits e reprovado de proposito, para o compose ter uma forma so de dizer o teto.
+Rode o `config` com --profile '*', senao os servicos de perfil ficam de fora.
+
 Le o JSON na entrada padrao (ou em --config <arquivo>). Sai com 0 se esta certo e 1 se nao esta.
 So biblioteca padrao, como os outros utilitarios do repositorio.
 """
@@ -68,7 +72,11 @@ def verificar(config):
 
 def main(argv):
     if "--config" in argv:
-        with open(argv[argv.index("--config") + 1], encoding="utf-8") as f:
+        i = argv.index("--config")
+        if i + 1 >= len(argv):
+            print("uso: verifica_limites.py [--config <arquivo.json>]  (sem --config, le a entrada padrao)", file=sys.stderr)
+            return 2
+        with open(argv[i + 1], encoding="utf-8") as f:
             texto = f.read()
     else:
         texto = sys.stdin.read()

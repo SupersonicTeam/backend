@@ -27,7 +27,7 @@ BOM = {
         "postgres": {**teto(2 * GIB), "pids_limit": 512, "oom_score_adj": -500},
         "ollama": {**teto(8 * GIB), "pids_limit": 512},
         "ollama-init": {**teto(512 * MIB), "pids_limit": 128},
-        "clamav": {**teto(3 * GIB), "pids_limit": 256},
+        "clamav": {**teto(4 * GIB), "pids_limit": 256},
         "backend": {**teto(4 * GIB), "pids_limit": 1024},
         "frontend": {**teto(256 * MIB), "pids_limit": 256},
         "agroconia-caddy": {**teto(256 * MIB), "pids_limit": 256},
@@ -139,6 +139,12 @@ class VerificaLimites(unittest.TestCase):
         self.assertIn("ok", ok.stdout)
         self.assertEqual(ruim.returncode, 1)
         self.assertIn("o backend precisa de mem_limit", ruim.stderr)
+
+    def test_config_sem_arquivo_explica_o_uso(self):
+        r = subprocess.run([sys.executable, SCRIPT, "--config"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("uso:", r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
 
 
 if __name__ == "__main__":
