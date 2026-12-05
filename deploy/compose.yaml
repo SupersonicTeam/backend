@@ -84,12 +84,12 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
-    # 8 GiB cabem o bge-m3 (1,2 GB) e o qwen3:4b-instruct (2,5 GB) carregados juntos, com o contexto.
+    # 9 GiB cabem o bge-m3 (1,2 GB) e o qwen3:4b-instruct (2,5 GB) carregados juntos, com o contexto.
     # Para o chat local com um modelo maior (o qwen3:30b-instruct, 18 GB, esta baixado), suba este teto
     # ANTES de trocar o AI_CHAT_MODEL: senao o kernel mata o conteiner inteiro ao carregar o modelo, e
     # junto cai o bge-m3, ou seja, a busca de lei e os embeddings param para todos, nao so o chat.
-    mem_limit: 8g
-    memswap_limit: 8g
+    mem_limit: 9g
+    memswap_limit: 9g
     pids_limit: 512
     security_opt: ['no-new-privileges:true']
 

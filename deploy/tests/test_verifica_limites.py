@@ -25,7 +25,7 @@ def teto(b):
 BOM = {
     "services": {
         "postgres": {**teto(2 * GIB), "pids_limit": 512, "oom_score_adj": -500},
-        "ollama": {**teto(8 * GIB), "pids_limit": 512},
+        "ollama": {**teto(9 * GIB), "pids_limit": 512},
         "ollama-init": {**teto(512 * MIB), "pids_limit": 128},
         "clamav": {**teto(4 * GIB), "pids_limit": 256},
         "backend": {**teto(4 * GIB), "pids_limit": 1024},
