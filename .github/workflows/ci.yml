@@ -60,6 +60,22 @@ jobs:
       - name: Harness da API publicada (#497, testes da parada pela cota)
         run: python3 -m unittest discover -s docs/avaliacao/harness-api -p "test_*.py"
 
+      # Tetos de recurso do compose da VPS (auditoria de 05/12/2026): o verificador e os testes dele, e
+      # depois o compose real resolvido pelo Compose. Valores de mentira so para as variaveis obrigatorias
+      # (:?) passarem; o verificador nao le nenhuma delas. --profile '*' resolve tambem os servicos de
+      # perfil, que sem ele ficariam de fora da conferencia.
+      - name: Tetos de recurso do compose da VPS
+        env:
+          DB_PASSWORD: ci
+          SITE_HOST: ci.invalid
+          SITE_DOMINIO: ci.invalid
+          TLS_ASK_CHAVE: ci
+          JWT_SECRET: ci
+          CRIPTO_CHAVE: ci
+        run: |
+          python3 -m unittest discover -s deploy/tests -p "test_*.py"
+          docker compose --profile '*' -f deploy/compose.yaml config --format json | python3 deploy/verifica_limites.py
+
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
         if: always()
